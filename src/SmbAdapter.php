@@ -391,6 +391,19 @@ class SmbAdapter implements FilesystemAdapter
     }
 
     /**
+     * Get the URL of a file.
+     *
+     * @param string $path
+     * @return string
+     */
+    public function getUrl($path): string
+    {
+        $contents = $this->read($path);
+        $mimeType = $this->mimeTypeDetector->detectMimeType($path, $contents) ?? 'application/octet-stream';
+        return 'data:' . $mimeType . ';base64,' . base64_encode($contents);
+    }
+
+    /**
      * Create the parent directories if they do not exist.
      *
      * @param string $path

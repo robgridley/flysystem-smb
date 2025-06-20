@@ -120,4 +120,22 @@ final class SmbAdapterTest extends FilesystemAdapterTestCase
             $this->assertEquals('contents to be copied', $adapter->read('destination.txt'));
         });
     }
+
+    /**
+     * @test
+     */
+    public function test_get_url_returns_valid_data_url(): void
+    {
+        $this->runScenario(function () {
+            $adapter = $this->adapter();
+            $filename = 'test.txt';
+            $content = 'Hello, world!';
+            $adapter->write($filename, $content, new Config());
+
+            $dataUrl = $adapter->getUrl($filename);
+
+            $this->assertStringStartsWith('data:text/plain;base64,', $dataUrl);
+            $this->assertStringContainsString(base64_encode($content), $dataUrl);
+        });
+    }
 }
