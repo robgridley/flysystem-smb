@@ -2,6 +2,7 @@
 
 namespace RobGridley\Flysystem\Smb;
 
+use Icewind\SMB\Exception\AlreadyExistsException;
 use Icewind\SMB\Exception\NotFoundException;
 use Icewind\SMB\IFileInfo;
 use Icewind\SMB\IShare;
@@ -234,6 +235,10 @@ class SmbAdapter implements FilesystemAdapter
         try {
             $this->share->mkdir($this->prefixer->prefixPath($path));
         } catch (Throwable $exception) {
+            if ($exception instanceof AlreadyExistsException && $this->directoryExists($path)) {
+                return;
+            }
+
             throw UnableToCreateDirectory::atLocation($path, $exception->getMessage(), $exception);
         }
     }
